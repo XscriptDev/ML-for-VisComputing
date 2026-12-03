@@ -78,7 +78,17 @@ class GaussianProcess:
         n = X.shape[0]
 
         # *****BEGINNING OF YOUR CODE (DO NOT DELETE THIS LINE)*****
-        raise NotImplementedError("Provide your solution here")
+
+        K = self.kernel(X, X) + self.noise_variance * np.eye(n)
+        L = cholesky(K)
+
+        alpha = solve(L.T, solve(L, y))
+
+        self.X_train_ = X
+        self.y_train_ = y
+        self.L_ = L
+        self.alpha_ = alpha
+        
         # *****END OF YOUR CODE (DO NOT DELETE THIS LINE)*****
 
         return self
@@ -116,7 +126,15 @@ class GaussianProcess:
         X = np.asarray(X, dtype=np.float64)
 
         # *****BEGINNING OF YOUR CODE (DO NOT DELETE THIS LINE)*****
-        raise NotImplementedError("Provide your solution here")
+
+        K_trans = self.kernel(self.X_train_, X)
+        mean = K_trans.T @ self.alpha_
+
+        v = solve(self.L_, K_trans)
+        K_diag = np.diag(self.kernel(X, X))
+        var = K_diag - np.sum(v**2, axis=0)
+        std = np.sqrt(var)
+        
         # *****END OF YOUR CODE (DO NOT DELETE THIS LINE)*****
 
         return mean, std
